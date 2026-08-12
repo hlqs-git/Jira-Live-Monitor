@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jira NCP Live Monitor</title>
+  <link rel="stylesheet" href="/static/style.css?v=1.1.2">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Jira NCP Live Monitor</h1>
+      <div class="subtitle">NCP ALL PENDING · Queue 172</div>
+    </div>
+    <div class="header-actions">
+      <button id="notifyBtn" class="action-btn" type="button">Desktop Notify: OFF</button>
+      <button id="soundBtn" class="action-btn" type="button">Sound: OFF</button>
+      <div id="connection" class="pill pill-warn">CONNECTING</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="card"><span>Pending</span><strong id="pendingCount">-</strong></div>
+      <div class="card"><span>SLA Breached</span><strong id="slaCount">-</strong></div>
+      <div class="card card-alert"><span>Unread Changes</span><strong id="unreadCount">0</strong></div>
+      <div class="card"><span>Last Success</span><strong id="lastSuccess">-</strong></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <div class="panel-title panel-title-row">
+          <span>Current Queue</span>
+          <span class="legend"><span class="dot dot-new"></span> changed since last acknowledgement · Last acknowledged: <strong id="lastAck">-</strong></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Changes</th>
+                <th>Summary</th>
+                <th>Status</th>
+                <th>Assignee</th>
+                <th>SLA</th>
+              </tr>
+            </thead>
+            <tbody id="issuesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel events-panel">
+        <div class="panel-title panel-title-row">
+          <div>
+            <span>Live Changes</span>
+            <span id="feedUnread" class="feed-count hidden">0 NEW</span>
+          </div>
+          <button id="markReadBtn" class="action-btn small" type="button">Mark all as read</button>
+        </div>
+        <div id="events"></div>
+      </div>
+    </section>
+  </main>
+
+<script src="/static/app.js?v=1.1.2"></script>
+</body>
+</html>
