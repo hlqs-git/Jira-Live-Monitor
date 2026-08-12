@@ -9,7 +9,12 @@ from fastapi.staticfiles import StaticFiles
 from .api import router
 from .database import engine
 from .models import Base
+from .config import settings
+from .notifier import FeishuNotifier
 from .poller import poll_loop
+
+
+feishu_notifier = FeishuNotifier(settings)
 
 
 @asynccontextmanager
@@ -17,7 +22,8 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    task = asyncio.create_task(poll_loop())
+    await feishu_notifier.start()
+    task = asyncio.create_task(poll_loop(feishu_notifier))
     try:
         yield
     finally:
@@ -26,6 +32,7 @@ async def lifespan(app: FastAPI):
             await task
         except asyncio.CancelledError:
             pass
+        await feishu_notifier.stop()
 
 
 app = FastAPI(title="Jira NCP Live Monitor", lifespan=lifespan)

@@ -420,6 +420,33 @@ docker compose logs --tail=200 app
 
 会。轮询运行在后端容器中，与浏览器无关。但浏览器完全关闭期间不会出现桌面弹窗或声音，事件会保存在 PostgreSQL 中，重新打开页面后可查看。
 
+
+## 飞书机器人通知
+
+系统可将 `NEW`、`REMOVED`、`STATUS`、`ASSIGNEE`、`PRIORITY`、`COMMENT` 和 `SLA_BREACHED` 七类事件发送到一个飞书群。
+
+1. 在目标飞书群的机器人设置中添加“自定义机器人”。
+2. 在安全设置中启用“签名校验”，复制 Webhook 地址和签名密钥。
+3. 在服务器未纳入 Git 的 `.env` 中配置：
+
+```dotenv
+FEISHU_ENABLED=true
+FEISHU_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_WEBHOOK_ID
+FEISHU_SECRET=YOUR_SIGNING_SECRET
+FEISHU_TIMEOUT=10
+FEISHU_MAX_RETRIES=3
+FEISHU_QUEUE_SIZE=1000
+```
+
+4. 运行 `docker compose up -d --force-recreate app` 重新创建应用容器。
+5. 创建或更新一张测试工单，确认群内卡片内容及“打开 Jira 工单”按钮正确。
+
+通知通过进程内有界队列异步发送，不会阻塞 Jira 轮询。临时网络错误、HTTP `429`、HTTP `5xx` 和飞书限流会按短间隔重试；队列已满时会丢弃新通知并记录警告。应用关闭时最多等待 10 秒排空队列，进程崩溃或重启时尚未发送的内存任务不会保留。
+
+启用通知但缺少 Webhook 或签名密钥时，应用会在启动阶段报告配置错误。排查时运行 `docker compose logs --tail=200 app`。
+
+不要把真实 Webhook、签名密钥或通知载荷粘贴到 Git、工单、聊天、日志或截图中。
+
 ## 15. 版本记录
 
 ### V1.1.2
