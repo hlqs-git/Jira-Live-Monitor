@@ -84,7 +84,7 @@ class FeishuNotifier:
             try:
                 await self.deliver(event_id)
             except Exception as exc:
-                logger.exception("Feishu worker error event_id=%s error=%s",
+                logger.error("Feishu worker error event_id=%s error=%s",
                                  event_id, type(exc).__name__)
             finally:
                 self.queue.task_done()

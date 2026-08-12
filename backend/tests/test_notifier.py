@@ -29,7 +29,7 @@ def settings(**overrides):
     values = dict(
         jira_email="a@b.com", jira_token="x", jira_cloud_id="c",
         database_url="sqlite+aiosqlite:///:memory:", feishu_enabled=True,
-        feishu_webhook_url="https://example.invalid/hook", feishu_secret="secret",
+        feishu_webhook_url="https://open.feishu.cn/open-apis/bot/v2/hook/test", feishu_secret="secret",
     )
     values.update(overrides)
     return Settings(_env_file=None, **values)
@@ -93,3 +93,14 @@ async def test_disabled_notifier_is_noop():
     await notifier.start()
     assert notifier.enqueue(1) is False
     await notifier.stop()
+
+@pytest.mark.asyncio
+async def test_unexpected_worker_error_log_does_not_include_exception_message(caplog):
+    async def bad_loader(event_id):
+        raise RuntimeError("SENTINEL_SECRET_BODY")
+    notifier = FeishuNotifier(settings(), client=FakeClient(), loader=bad_loader)
+    await notifier.start()
+    notifier.enqueue(1)
+    await asyncio.wait_for(notifier.queue.join(), timeout=1)
+    await notifier.stop()
+    assert "SENTINEL_SECRET_BODY" not in caplog.text

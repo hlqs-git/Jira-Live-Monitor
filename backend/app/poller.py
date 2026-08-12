@@ -162,7 +162,10 @@ def enqueue_committed_events(event_ids, notification_sink):
     if notification_sink is None:
         return
     for event_id in event_ids:
-        notification_sink.enqueue(event_id)
+        try:
+            notification_sink.enqueue(event_id)
+        except Exception as exc:
+            print(f"[feishu] enqueue error event_id={event_id} error={type(exc).__name__}", flush=True)
 
 
 async def single_poll(notification_sink=None):

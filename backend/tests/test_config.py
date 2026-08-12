@@ -50,3 +50,13 @@ def test_enabled_feishu_requires_both_credentials(missing):
 def test_feishu_numeric_ranges(field, value):
     with pytest.raises(ValidationError):
         make_settings(**{field: value})
+
+@pytest.mark.parametrize("url", ["http://open.feishu.cn/open-apis/bot/v2/hook/x", "https://example.com/hook"])
+def test_enabled_feishu_requires_official_https_webhook(url):
+    with pytest.raises(ValidationError, match="feishu_webhook_url"):
+        make_settings(feishu_enabled=True, feishu_webhook_url=url, feishu_secret="secret")
+
+
+def test_enabled_feishu_rejects_blank_secret():
+    with pytest.raises(ValidationError, match="feishu_secret"):
+        make_settings(feishu_enabled=True, feishu_webhook_url="https://open.feishu.cn/open-apis/bot/v2/hook/x", feishu_secret="   ")

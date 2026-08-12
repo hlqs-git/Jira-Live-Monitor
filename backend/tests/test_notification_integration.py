@@ -57,3 +57,9 @@ async def test_lifespan_starts_notifier_before_poller_and_stops_after_cancel(mon
         await asyncio.sleep(0)
         assert calls[:3] == ["db-init", "notifier-start", ("poll-start", notifier)]
     assert calls[-2:] == ["poll-cancel", "notifier-stop"]
+
+def test_sink_failure_does_not_escape():
+    class BrokenSink:
+        def enqueue(self, event_id):
+            raise RuntimeError("queue unavailable")
+    enqueue_committed_events([3], BrokenSink())

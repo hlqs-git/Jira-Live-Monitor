@@ -53,7 +53,7 @@ def build_event_card(event: Event, issue: Issue | None, jira_site_url: str) -> d
         "card": {
             "header": {"template": color, "title": {"tag": "plain_text", "content": title}},
             "elements": [
-                {"tag": "div", "text": {"tag": "lark_md", "content": content}},
+                {"tag": "div", "text": {"tag": "plain_text", "content": content}},
                 {"tag": "action", "actions": [{
                     "tag": "button", "type": "primary",
                     "text": {"tag": "plain_text", "content": "打开 Jira 工单"},

@@ -30,10 +30,18 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_feishu_credentials(self):
         if self.feishu_enabled:
-            if not self.feishu_webhook_url:
-                raise ValueError("feishu_webhook_url is required when Feishu is enabled")
-            if not self.feishu_secret:
+            url = (self.feishu_webhook_url or "").strip()
+            secret = (self.feishu_secret or "").strip()
+            valid_prefixes = (
+                "https://open.feishu.cn/open-apis/bot/v2/hook/",
+                "https://open.larksuite.com/open-apis/bot/v2/hook/",
+            )
+            if not url.startswith(valid_prefixes):
+                raise ValueError("feishu_webhook_url must be an official HTTPS webhook")
+            if not secret:
                 raise ValueError("feishu_secret is required when Feishu is enabled")
+            self.feishu_webhook_url = url
+            self.feishu_secret = secret
         return self
 
 

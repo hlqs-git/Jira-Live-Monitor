@@ -74,3 +74,9 @@ def test_missing_values_have_fallbacks():
     rendered = str(build_event_card(event("ASSIGNEE"), None, "https://jira.example.com"))
     assert "无标题" in rendered
     assert "未设置" in rendered
+
+def test_untrusted_jira_text_is_rendered_as_plain_text():
+    payload = build_event_card(event("COMMENT", body="<at id=all></at> [click](https://evil.example)", public=False), issue(), "https://jira.example.com")
+    text_elements = [e for e in payload["card"]["elements"] if e["tag"] == "div"]
+    assert text_elements
+    assert all(e["text"]["tag"] == "plain_text" for e in text_elements)
