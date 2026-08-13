@@ -1,3 +1,4 @@
+from datetime import timedelta, timezone
 from typing import Any
 from urllib.parse import quote
 
@@ -28,7 +29,7 @@ def build_event_card(event: Event, issue: Issue | None, jira_site_url: str) -> d
         ("工单", event.issue_key),
         ("标题", summary),
         ("监控队列", event.monitor_name),
-        ("时间", event.event_time.isoformat()),
+        ("时间", event.event_time.astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")),
     ]
     if event.event_type in {"STATUS", "ASSIGNEE", "PRIORITY"}:
         fields += [("旧值", _value(event.old_value)), ("新值", _value(event.new_value)),
@@ -46,14 +47,29 @@ def build_event_card(event: Event, issue: Issue | None, jira_site_url: str) -> d
     elif event.event_type == "SLA_BREACHED":
         fields.append(("SLA", "已超时，请及时处理"))
 
-    content = "\n".join(f"**{name}：** {value}" for name, value in fields)
+    field_elements = [
+        {
+            "tag": "div",
+            "fields": [
+                {
+                    "is_short": True,
+                    "text": {"tag": "plain_text", "content": name},
+                },
+                {
+                    "is_short": True,
+                    "text": {"tag": "plain_text", "content": value},
+                },
+            ],
+        }
+        for name, value in fields
+    ]
     url = f"{jira_site_url.rstrip('/')}/browse/{quote(event.issue_key, safe='')}"
     return {
         "msg_type": "interactive",
         "card": {
             "header": {"template": color, "title": {"tag": "plain_text", "content": title}},
             "elements": [
-                {"tag": "div", "text": {"tag": "plain_text", "content": content}},
+                *field_elements,
                 {"tag": "action", "actions": [{
                     "tag": "button", "type": "primary",
                     "text": {"tag": "plain_text", "content": "打开 Jira 工单"},

@@ -79,4 +79,20 @@ def test_untrusted_jira_text_is_rendered_as_plain_text():
     payload = build_event_card(event("COMMENT", body="<at id=all></at> [click](https://evil.example)", public=False), issue(), "https://jira.example.com")
     text_elements = [e for e in payload["card"]["elements"] if e["tag"] == "div"]
     assert text_elements
-    assert all(e["text"]["tag"] == "plain_text" for e in text_elements)
+    assert all(
+        field["text"]["tag"] == "plain_text"
+        for element in text_elements
+        for field in element["fields"]
+    )
+
+def test_card_uses_aligned_label_value_rows_without_markdown_markers():
+    payload = build_event_card(
+        event("COMMENT", body="test1", author="Edgar Li", public=False),
+        issue(),
+        "https://jira.example.com",
+    )
+    rows = [element for element in payload["card"]["elements"] if element["tag"] == "div"]
+    assert rows[0]["fields"][0]["text"]["content"] == "工单"
+    assert rows[0]["fields"][1]["text"]["content"] == "NCP-42"
+    assert rows[3]["fields"][1]["text"]["content"] == "2026-08-12 12:30:00"
+    assert "**" not in str(payload)
