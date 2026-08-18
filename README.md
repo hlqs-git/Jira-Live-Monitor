@@ -200,6 +200,26 @@ docker compose logs -f app
 
 退出日志跟踪请按 `Ctrl+C`，不会停止容器。
 
+### 7.1 升级现有部署
+
+从较早版本升级时，保留现有 PostgreSQL 数据卷，重新构建应用容器即可：
+
+```bash
+git pull
+docker compose up -d --build app
+docker compose logs --tail=100 app
+```
+
+应用会在 Jira 轮询器启动前执行幂等数据库升级。旧版的 `issues.sla_remaining_ms INTEGER` 会自动转换为 `BIGINT`，以支持 SLA 超时超过约 24.9 天时产生的负毫秒数；已经是 `BIGINT` 的数据库不会重复修改。
+
+可以在升级后确认字段类型：
+
+```bash
+docker compose exec db sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\d+ issues"'
+```
+
+结果中的 `sla_remaining_ms` 类型应为 `bigint`。升级时不要运行 `docker compose down -v`，该命令会删除 PostgreSQL 数据卷和历史监控数据。
+
 ## 8. 验证部署
 
 ### 8.1 验证 Jira Token 和队列权限

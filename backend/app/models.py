@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, DateTime, Boolean, Integer, UniqueConstraint, Index
+from sqlalchemy import String, Text, DateTime, Boolean, Integer, BigInteger, UniqueConstraint, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -38,7 +38,7 @@ class Issue(Base):
 
     sla_breached: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     sla_paused: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
-    sla_remaining_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sla_remaining_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
     __table_args__ = (
         UniqueConstraint("monitor_name", "issue_key", name="uq_monitor_issue"),

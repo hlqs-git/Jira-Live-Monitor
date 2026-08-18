@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from .api import router
 from .database import engine
 from .models import Base
+from .schema import upgrade_schema
 from .config import settings
 from .notifier import FeishuNotifier
 from .poller import poll_loop
@@ -21,6 +22,7 @@ feishu_notifier = FeishuNotifier(settings)
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await upgrade_schema(conn)
 
     await feishu_notifier.start()
     task = asyncio.create_task(poll_loop(feishu_notifier))
