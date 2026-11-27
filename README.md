@@ -220,6 +220,18 @@ docker compose exec db sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "\d
 
 结果中的 `sla_remaining_ms` 类型应为 `bigint`。升级时不要运行 `docker compose down -v`，该命令会删除 PostgreSQL 数据卷和历史监控数据。
 
+### 7.2 GitHub 容器镜像
+
+推送到 `main` 后，GitHub Actions 会使用 `backend/Dockerfile` 构建 Linux amd64 应用镜像，并推送到 GitHub Container Registry（GHCR）。也可以在仓库的 **Actions → Publish container image → Run workflow** 中选择 `main` 手动运行。发布使用 GitHub 自动提供的 `GITHUB_TOKEN`，Jira 和飞书凭据仍由部署服务器的 `.env` 提供。
+
+构建成功后，可在仓库的 **Packages** 中查看镜像。`latest` 指向最近发布的构建，`sha-<完整提交 SHA>` 可用于选择指定构建。
+
+```bash
+docker pull ghcr.io/hlqs-git/jira-live-monitor:latest
+```
+
+如果镜像包为私有，拉取前使用有包读取权限的 GitHub 账号和带 `read:packages` 权限的 personal access token（classic）登录 `ghcr.io`。镜像运行时仍需要 PostgreSQL 和第 6 节的运行时配置。
+
 ## 8. 验证部署
 
 ### 8.1 验证 Jira Token 和队列权限
